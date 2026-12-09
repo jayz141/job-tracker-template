@@ -1,0 +1,12 @@
+{
+  "name": "job-tracker",
+  "description": "Keeps a job-application tracker up to date: logs applications honestly, updates statuses from replies, lists follow-ups and exports backups for the Job Tracker web page",
+  "version": "1.0.0",
+  "author": {
+    "name": "jayz141",
+    "url": "https://github.com/jayz141"
+  },
+  "repository": "https://github.com/jayz141/job-tracker-template",
+  "license": "MIT",
+  "keywords": ["job-search", "tracker", "applications", "career"]
+}
