@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f6; --fg:#16202e; --muted:#5b6778; --line:#d9dfe8;
+  --accent:#d97a1e; --accent-ink:#ffffff;
+  --st-toapply:#5b6778; --st-applied:#3b6fd4; --st-screen:#7a5bd1; --st-interview:#0f8a7a; --st-offer:#1f8f3a; --st-rejected:#b8433a; --st-closed:#7d8796; --st-noreply:#a7741a;
+  --font-display:"Sora",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141c; --surface:#161d28; --surface-2:#1d2633; --fg:#e6ebf2; --muted:#9aa6b6; --line:#2a3544;
+  --accent:#f0953a; --accent-ink:#1a1206;
+  --st-toapply:#9aa6b6; --st-applied:#7aa2f2; --st-screen:#ad95f0; --st-interview:#4cc7b5; --st-offer:#5fcf78; --st-rejected:#ee7d73; --st-closed:#9aa4b2; --st-noreply:#e0b35a;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:28px 64px;display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 14px var(--font-body);border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--st-rejected)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:2px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stat b{font-family:var(--font-display);font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input,.tools select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+.tools input{flex:1 1 220px}
+.queue{display:grid;gap:10px}
+.ticket{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--radius);padding:14px 16px;display:grid;gap:10px}
+.t-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.t-title{display:grid;gap:2px;min-width:0}
+.t-id{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.t-role{font-family:var(--font-display);font-weight:600;font-size:1.05rem;margin:0}
+.t-co{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.meta .warn{color:var(--st-noreply);font-weight:600}
+.notes{font-size:14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.next{font-size:14px;margin:0}
+.t-actions a{color:var(--st-applied);font-size:13px;font-weight:500}
+details.edit{border-top:1px dashed var(--line);padding-top:10px}
+details.edit summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--muted);letter-spacing:.03em}
+.form input,.form select,.form textarea{font:14px var(--font-body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.form textarea{min-height:70px;resize:vertical}
+.form .full{grid-column:1/-1}
+.row-end{display:flex;gap:8px;justify-content:flex-end;grid-column:1/-1;align-items:center;flex-wrap:wrap}
+.msg{font-size:13px;color:var(--muted)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+.add-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.add-panel h2{font-family:var(--font-display);font-size:1.1rem;margin:0}
+.banner{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 12px;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Job Tracker</h1>
+      <p class="sub">Every application in one queue. Update a status as soon as you hear back.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" id="exportBtn" type="button">Export backup</button>
+      <button class="btn" id="importBtn" type="button">Import backup</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <button class="btn primary" id="addToggle" type="button">+ Add application</button>
+    </div>
+  </header>
+
+  <p class="banner" id="banner">Your applications are saved only in this browser on this device. Use “Export backup” now and then so you don't lose them.</p>
+
+  <section class="add-panel" id="addPanel" hidden aria-labelledby="addTitle">
+    <h2 id="addTitle">New application</h2>
+    <form class="form" id="addForm">
+      <label>Company<input id="f-company" required></label>
+      <label>Role<input id="f-role" required></label>
+      <label>Location / setup<input id="f-location" placeholder="City, hybrid"></label>
+      <label>Salary<input id="f-salary" placeholder="e.g. £30–35k"></label>
+      <label>Applied on<input id="f-applied" type="date"></label>
+      <label>Status<select id="f-status"></select></label>
+      <label class="full">Job link<input id="f-link" type="url" placeholder="https://"></label>
+      <label class="full">Next step<input id="f-next" placeholder="e.g. Phone screen Tue, 2pm"></label>
+      <label class="full">Notes<textarea id="f-notes"></textarea></label>
+      <div class="row-end"><span class="msg" id="addMsg"></span><button class="btn" type="button" id="addCancel">Cancel</button><button class="btn primary" type="submit">Save application</button></div>
+    </form>
+  </section>
+
+  <section class="strip" id="strip" aria-label="Status summary"></section>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search company, role or notes" aria-label="Search applications">
+    <select id="sort" aria-label="Sort applications">
+      <option value="applied-desc">Newest first</option>
+      <option value="applied-asc">Oldest first</option>
+      <option value="company">Company A–Z</option>
+      <option value="updated">Recently updated</option>
+    </select>
+  </div>
+
+  <section class="queue" id="queue" aria-live="polite"></section>
+</div>
+
+<script>
+const KEY="job-tracker:v1";
+const STATUSES=[
+  {k:"toapply",label:"To apply",c:"--st-toapply"},
+  {k:"applied",label:"Applied",c:"--st-applied"},
+  {k:"screening",label:"Recruiter call",c:"--st-screen"},
+  {k:"interview",label:"Interview",c:"--st-interview"},
+  {k:"offer",label:"Offer",c:"--st-offer"},
+  {k:"rejected",label:"Rejected",c:"--st-rejected"},
+  {k:"noreply",label:"No reply",c:"--st-noreply"},
+  {k:"withdrawn",label:"Withdrawn / closed",c:"--st-closed"}
+];
+const ACTIVE=["applied","screening","interview","offer"];
+const S=Object.fromEntries(STATUSES.map(s=>[s.k,s]));
+let jobs=[], filter="all", storageOk=true;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function daysSince(d){if(!d)return null;const t=new Date(d+"T00:00:00");return Math.max(0,Math.floor((Date.now()-t)/86400000));}
+function fmtDate(d){if(!d)return"";return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+function load(){
+  try{const raw=localStorage.getItem(KEY);jobs=raw?JSON.parse(raw):[];if(!Array.isArray(jobs))jobs=[];}
+  catch(_){jobs=[];storageOk=false;}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(jobs));return true;}
+  catch(_){storageOk=false;showStorageWarning();return false;}
+}
+function showStorageWarning(){
+  $("banner").textContent="This browser isn't letting the page save, so changes will be lost when you close it. Use “Export backup” to keep a copy.";
+}
+
+$("f-status").innerHTML=STATUSES.map(s=>`<option value="${s.k}"${s.k==="applied"?" selected":""}>${s.label}</option>`).join("");
+
+function renderStrip(){
+  const counts={};jobs.forEach(j=>counts[j.status]=(counts[j.status]||0)+1);
+  const active=jobs.filter(j=>ACTIVE.includes(j.status)).length;
+  const items=[{k:"all",label:"All",n:jobs.length,c:"--accent"},{k:"active",label:"Still in play",n:active,c:"--st-interview"},...STATUSES.filter(s=>counts[s.k]).map(s=>({k:s.k,label:s.label,n:counts[s.k],c:s.c}))];
+  $("strip").innerHTML=items.map(i=>`<button type="button" class="stat" data-f="${i.k}" aria-pressed="${filter===i.k}" style="--c:var(${i.c})"><b>${i.n}</b><span><i class="dot"></i>${esc(i.label)}</span></button>`).join("");
+}
+
+function visible(){
+  const q=$("search").value.trim().toLowerCase();
+  let list=jobs.filter(j=>filter==="all"||(filter==="active"?ACTIVE.includes(j.status):j.status===filter));
+  if(q)list=list.filter(j=>[j.company,j.role,j.notes,j.location,j.nextStep].join(" ").toLowerCase().includes(q));
+  const s=$("sort").value;
+  list.sort((a,b)=>s==="company"?(a.company||"").localeCompare(b.company||""):s==="applied-asc"?(a.appliedOn||"").localeCompare(b.appliedOn||""):s==="updated"?(b.updatedAt||"").localeCompare(a.updatedAt||""):(b.appliedOn||"").localeCompare(a.appliedOn||"")||(a.company||"").localeCompare(b.company||""));
+  return list;
+}
+
+function ticket(j){
+  const st=S[j.status]||S.applied;const age=daysSince(j.appliedOn);
+  const stale=j.status==="applied"&&age!==null&&age>=14;
+  const opts=STATUSES.map(s=>`<option value="${s.k}"${s.k===j.status?" selected":""}>${s.label}</option>`).join("");
+  return `<article class="ticket" style="--c:var(${st.c})" data-id="${esc(j.id)}">
+    <div class="t-head">
+      <div class="t-title"><span class="t-id">APP-${String(j.num||0).padStart(3,"0")}</span><h3 class="t-role">${esc(j.role)}</h3><span class="t-co">${esc(j.company)}</span></div>
+      <span class="pill"><i class="dot"></i>${st.label}</span>
+    </div>
+    <div class="meta">
+      ${j.appliedOn?`<span>Applied ${fmtDate(j.appliedOn)}${age!==null?` · ${age} day${age===1?"":"s"} ago`:""}</span>`:""}
+      ${j.location?`<span>${esc(j.location)}</span>`:""}
+      ${j.salary?`<span>${esc(j.salary)}</span>`:""}
+      ${stale?`<span class="warn">2+ weeks, no reply: consider a follow-up</span>`:""}
+    </div>
+    ${j.nextStep?`<p class="next"><b>Next:</b> ${esc(j.nextStep)}</p>`:""}
+    ${j.notes?`<p class="notes">${esc(j.notes)}</p>`:""}
+    ${j.link?`<div class="t-actions"><a href="${esc(j.link)}" target="_blank" rel="noopener">View job ad ↗</a></div>`:""}
+    <details class="edit"><summary>Update</summary>
+      <form class="form" data-edit="${esc(j.id)}">
+        <label>Status<select name="status">${opts}</select></label>
+        <label>Next step<input name="nextStep" value="${esc(j.nextStep)}"></label>
+        <label class="full">Notes<textarea name="notes">${esc(j.notes)}</textarea></label>
+        <div class="row-end"><span class="msg"></span><button class="btn danger" type="button" data-del="${esc(j.id)}">Delete</button><button class="btn primary" type="submit">Save update</button></div>
+      </form></details>
+  </article>`;
+}
+
+function render(){
+  renderStrip();
+  if(!jobs.length){$("queue").innerHTML=`<div class="empty">No applications yet. Tap “Add application” to log your first one.</div>`;return;}
+  const list=visible();
+  if(!list.length){$("queue").innerHTML=`<div class="empty">Nothing matches this filter.</div>`;return;}
+  $("queue").innerHTML=list.map(ticket).join("");
+}
+
+$("strip").addEventListener("click",e=>{const b=e.target.closest(".stat");if(!b)return;filter=b.dataset.f;render();});
+$("search").addEventListener("input",render);
+$("sort").addEventListener("change",render);
+$("addToggle").addEventListener("click",()=>{const p=$("addPanel");p.hidden=!p.hidden;if(!p.hidden){$("f-applied").value=today();$("f-company").focus();}});
+$("addCancel").addEventListener("click",()=>{$("addPanel").hidden=true;});
+
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const num=jobs.reduce((m,j)=>Math.max(m,j.num||0),0)+1;
+  jobs.push({id:newId(),num,company:$("f-company").value.trim(),role:$("f-role").value.trim(),location:$("f-location").value.trim(),salary:$("f-salary").value.trim(),appliedOn:$("f-applied").value,status:$("f-status").value,link:$("f-link").value.trim(),nextStep:$("f-next").value.trim(),notes:$("f-notes").value.trim(),updatedAt:new Date().toISOString()});
+  save();e.target.reset();$("f-status").value="applied";$("addPanel").hidden=true;render();
+});
+
+$("queue").addEventListener("submit",e=>{
+  const f=e.target.closest("form[data-edit]");if(!f)return;e.preventDefault();
+  const j=jobs.find(x=>x.id===f.dataset.edit);if(!j)return;
+  Object.assign(j,{status:f.status.value,nextStep:f.nextStep.value.trim(),notes:f.notes.value.trim(),updatedAt:new Date().toISOString()});
+  save();render();
+});
+$("queue").addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const j=jobs.find(x=>x.id===b.dataset.del);if(!j)return;
+  if(!confirm(`Delete ${j.role} at ${j.company}? This can't be undone.`))return;
+  jobs=jobs.filter(x=>x.id!==j.id);save();render();
+});
+
+$("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({exportedOn:today(),jobs},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`job-tracker-backup-${today()}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    const incoming=Array.isArray(data)?data:data.jobs;
+    if(!Array.isArray(incoming))throw new Error("bad");
+    if(jobs.length&&!confirm(`Replace your ${jobs.length} saved application(s) with the ${incoming.length} in this backup?`))return;
+    jobs=incoming.map(j=>({...j,id:j.id||newId()}));save();filter="all";render();
+  }catch(_){alert("That file isn't a job tracker backup.");}
+});
+
+load();
+if(!storageOk)showStorageWarning();
+render();
+</script>
+</body>
+</html>
