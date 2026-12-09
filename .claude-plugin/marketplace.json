@@ -1,0 +1,27 @@
+{
+  "name": "job-tracker-kit",
+  "owner": {
+    "name": "jayz141",
+    "url": "https://github.com/jayz141"
+  },
+  "metadata": {
+    "description": "Job Tracker web page plus Claude skills for job searching, applying and tracking applications"
+  },
+  "plugins": [
+    {
+      "name": "job-tracker",
+      "source": "./plugins/job-tracker",
+      "description": "Keeps a job-application tracker up to date and exports backups for the Job Tracker web page",
+      "version": "1.0.0",
+      "license": "MIT"
+    },
+    {
+      "name": "proficiently",
+      "source": "./plugins/proficiently",
+      "description": "AI-powered job search, resume tailoring, cover letters and applications (by Proficiently, MIT)",
+      "version": "1.1.0",
+      "license": "MIT",
+      "homepage": "https://github.com/proficientlyjobs/proficiently-claude-skills"
+    }
+  ]
+}
